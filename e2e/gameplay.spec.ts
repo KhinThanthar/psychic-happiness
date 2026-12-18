@@ -73,12 +73,18 @@ for (const n of [8, 3])
     }
     expect([...counts.values()].sort()).toEqual(n === 8 ? [2, 6] : [1, 2]);
     await expect(page.locator(".ready")).toBeVisible();
+    await expect(page.getByText("NEW GAME", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("REVEAL THE IMPOSTER", { exact: true })).toBeVisible();
     expect(await page.locator("body").innerText()).not.toMatch(
       /[\u1000-\u109f]/,
     );
     expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(
       /[\u1000-\u109f]/,
     );
+    await page.getByText("REVEAL THE IMPOSTER", { exact: true }).click();
+    await expect(page.locator(".imposter-reveal")).toBeVisible();
+    await expect(page.locator(".imposter-reveal")).toContainText("PLAYER 0");
+    await expect(page.getByText("NEW GAME", { exact: true })).toBeVisible();
     await page.getByText("NEW GAME").click();
     await expect(page.locator(".setup")).toBeVisible();
   });

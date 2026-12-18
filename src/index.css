@@ -554,6 +554,29 @@ button:disabled {
   font-size: 11px;
   margin-top: 5px;
 }
+.imposter-reveal {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 16px;
+  padding: 14px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+.imposter-reveal small {
+  font-size: 9px;
+  color: var(--accent);
+}
+.imposter-reveal strong {
+  font-family: Cinzel, serif;
+  font-size: 18px;
+}
+.imposter-reveal .correct-word {
+  font-family: "Noto Sans Myanmar", sans-serif;
+  color: var(--accent);
+}
 .ready .primary {
   max-width: 420px;
 }

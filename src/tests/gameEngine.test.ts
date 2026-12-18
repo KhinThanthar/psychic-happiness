@@ -69,6 +69,25 @@ describe("game engine", () => {
       }).map((e) => e.id),
     ).toEqual(["b"]);
   });
+  it("shuffles imposter seats instead of assigning them in player order", () => {
+    vi.stubGlobal("crypto", {
+      getRandomValues(buffer: Uint32Array) {
+        buffer[0] = 7;
+        return buffer;
+      },
+    });
+    try {
+      const round = createRound(entries, {
+        playerCount: 8,
+        category: "random",
+        difficulty: "easy",
+      });
+      expect(round.imposterIndexes).toHaveLength(2);
+      expect(round.imposterIndexes).not.toEqual([0, 1]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("rejects empty pools", () => {
     expect(() =>
       createRound(entries, {

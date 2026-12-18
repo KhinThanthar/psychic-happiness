@@ -131,6 +131,7 @@ function App() {
   }, [playerIndex, round, settings]);
 
   const [summary, setSummary] = useState<GameSummary | null>(null);
+  const [identityRevealed, setIdentityRevealed] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     saveJson(PREF_KEY, { playerCount, category, difficulty });
@@ -181,6 +182,7 @@ function App() {
         difficulty,
       });
       setRound(next);
+      setIdentityRevealed(false);
       setPlayerIndex(0);
       setLocked(false);
       setPhase("handover");
@@ -207,6 +209,8 @@ function App() {
         if (playerIndex + 1 >= round.config.playerCount) {
           setSummary({
             players: round.config.playerCount,
+            imposters: round.imposterIndexes,
+            civilianWord: round.civilianWord,
             category: round.config.category,
             difficulty: round.config.difficulty,
           });
@@ -226,6 +230,7 @@ function App() {
     starting.current = false;
     setRound(null);
     setSummary(null);
+    setIdentityRevealed(false);
     setPlayerIndex(0);
     setPhase("setup");
   };
@@ -572,9 +577,35 @@ function App() {
                   </strong>
                 </span>
               </div>
-              <button className="primary" onClick={newGame}>
-                NEW GAME
-              </button>
+              {!identityRevealed ? (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    feedback(theme);
+                    setIdentityRevealed(true);
+                  }}
+                >
+                  REVEAL THE IMPOSTER
+                </button>
+              ) : (
+                <>
+                  <div className="imposter-reveal" aria-live="polite">
+                    <small>{summary.imposters.length === 1 ? "THE IMPOSTER" : "THE IMPOSTERS"}</small>
+                    <strong>
+                      {summary.imposters
+                        .map((index) => `PLAYER ${String(index + 1).padStart(2, "0")}`)
+                        .join(" · ")}
+                    </strong>
+                    <small>CORRECT WORD</small>
+                    <strong lang="my" className="correct-word">
+                      {summary.civilianWord}
+                    </strong>
+                  </div>
+                  <button className="primary" onClick={newGame}>
+                    NEW GAME
+                  </button>
+                </>
+              )}
             </motion.section>
           )}
         </AnimatePresence>
