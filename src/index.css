@@ -175,8 +175,7 @@ button:disabled {
   border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
   padding: 15px 0;
 }
-.rule-section > label,
-.hint-row label {
+.rule-section > label {
   font-family: Cinzel, serif;
   font-size: 11px;
   font-weight: 600;
@@ -217,19 +216,6 @@ button:disabled {
   color: color-mix(in srgb, var(--text) 55%, transparent);
   font-size: 11px;
   margin: 6px 0 0;
-}
-.hint-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.hint-row > div {
-  max-width: 78%;
-}
-.hint-row p {
-  font-size: 11px;
-  color: color-mix(in srgb, var(--text) 58%, transparent);
-  margin: 4px 0 0;
 }
 .switch {
   width: 46px;
@@ -500,9 +486,6 @@ button:disabled {
   background: #173127;
   border: 1px solid var(--card-border);
 }
-.card-front.imposter {
-  background: #291a19;
-}
 .role-emblem {
   width: 82px;
   height: 82px;
@@ -512,13 +495,6 @@ button:disabled {
 .role-emblem svg {
   width: 82px;
 }
-.card-front h2 {
-  font-family: Cinzel, serif;
-  font-size: 20px;
-  letter-spacing: 2px;
-  margin: 16px 0 8px;
-}
-.role-line,
 .remember {
   font-size: 10px;
   text-align: center;
@@ -538,27 +514,6 @@ button:disabled {
   margin: auto 14px;
   max-height: 90px;
   overflow-wrap: anywhere;
-}
-.hint {
-  margin: auto 14px 18px;
-  text-align: center;
-}
-.hint span {
-  display: block;
-  font-size: 8px;
-  letter-spacing: 2px;
-  color: var(--accent);
-  margin-bottom: 8px;
-}
-.hint strong {
-  font-family: "Noto Sans Myanmar", sans-serif;
-  font-size: 20px;
-}
-.blend {
-  font-family: Cinzel, serif;
-  font-size: 12px;
-  text-align: center;
-  margin: auto 20px 28px;
 }
 .reveal-button {
   max-width: 270px;
@@ -609,7 +564,7 @@ button:disabled {
 .summary {
   width: min(100%, 420px);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   margin: 20px 0;
@@ -937,14 +892,12 @@ button:disabled {
   }
 }
 .rule-section > label,
-.hint-row label,
 .categories svg {
   color: var(--accent);
 }
 .rule-section {
   padding: 13px 0;
 }
-.hint-row p,
 .imposters p,
 .handover span,
 .summary small {
@@ -1067,8 +1020,7 @@ input:focus-visible {
   width: clamp(48px, 17vw, 76px);
   height: auto;
 }
-.secret-word,
-.hint strong {
+.secret-word {
   font-size: clamp(17px, 5.6vw, 24px);
   line-height: 1.85;
   overflow-wrap: anywhere;

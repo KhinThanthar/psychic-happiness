@@ -23,14 +23,12 @@ describe("preferences", () => {
       playerCount: 12,
       category: "animal",
       difficulty: "medium",
-      hints: true,
     });
     expect(
       loadJson("prefs", {
         playerCount: 5,
         category: "random",
         difficulty: "easy",
-        hints: false,
       }).playerCount,
     ).toBe(12);
   });
@@ -41,7 +39,6 @@ describe("preferences", () => {
         playerCount: 5,
         category: "random",
         difficulty: "easy",
-        hints: false,
       }).category,
     ).toBe("random");
   });

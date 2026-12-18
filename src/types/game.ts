@@ -11,11 +11,12 @@ export interface GameConfig {
   playerCount: number;
   category: CategorySelection;
   difficulty: Difficulty;
-  hints: boolean;
 }
 export interface Round {
   config: GameConfig;
-  keyword: KeywordEntry;
+  pair: KeywordEntry;
+  civilianWord: string;
+  imposterWord: string;
   imposterIndexes: number[];
 }
 export interface GameSummary {
@@ -23,5 +24,4 @@ export interface GameSummary {
   imposters: number;
   category: CategorySelection;
   difficulty: Difficulty;
-  hints: boolean;
 }

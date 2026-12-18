@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   createRound,
+  playerWord,
   getImposterCount,
   filterKeywords,
   isValidPlayerCount,
@@ -9,12 +10,12 @@ import type { KeywordEntry } from "../types/keyword";
 const entries: KeywordEntry[] = [
   {
     id: "a",
-    word: "အာလူး",
-    hint: "အစားအစာ",
+    word1: "အာလူး",
+    word2: "ကန်စွန်းဥ",
     category: "food",
     difficulty: "easy",
   },
-  { id: "b", word: "ပြင်ဦးလွင်", category: "city", difficulty: "hard" },
+  { id: "b", word1: "ပြင်ဦးလွင်", word2: "ကလော", category: "city", difficulty: "hard" },
 ];
 beforeEach(() => {
   Object.defineProperty(globalThis, "localStorage", {
@@ -38,19 +39,17 @@ describe("game engine", () => {
       playerCount: 8,
       category: "random",
       difficulty: "easy",
-      hints: false,
     });
     expect(round.imposterIndexes).toHaveLength(2);
     expect(new Set(round.imposterIndexes).size).toBe(2);
     expect(round.imposterIndexes.every((i) => i >= 0 && i < 8)).toBe(true);
   });
-  it("filters hints and categories", () => {
+  it("filters difficulty and categories", () => {
     expect(
       filterKeywords(entries, {
         playerCount: 5,
         category: "food",
         difficulty: "easy",
-        hints: true,
       }).map((e) => e.id),
     ).toEqual(["a"]);
     expect(
@@ -58,7 +57,6 @@ describe("game engine", () => {
         playerCount: 5,
         category: "city",
         difficulty: "hard",
-        hints: false,
       }).map((e) => e.id),
     ).toEqual(["b"]);
   });
@@ -68,9 +66,8 @@ describe("game engine", () => {
         playerCount: 5,
         category: "thing",
         difficulty: "hard",
-        hints: false,
       }),
-    ).toThrow("No words are available");
+    ).toThrow("No word pairs are available");
   });
 });
 it("cycles eligible words and keeps a previous round unchanged", () => {
@@ -84,18 +81,17 @@ it("cycles eligible words and keeps a previous round unchanged", () => {
     },
     configurable: true,
   });
-  const pool = [entries[0], { ...entries[0], id: "c", word: "မုန့်" }];
+  const pool = [entries[0], { ...entries[0], id: "c", word1: "မုန့်" }];
   const config = {
     playerCount: 7,
     category: "random",
     difficulty: "easy",
-    hints: true,
   } as const;
   const first = createRound(pool, config),
     snapshot = JSON.stringify(first);
   const second = createRound(pool, config);
-  expect(second.keyword.id).not.toBe(first.keyword.id);
-  expect(createRound(pool, config).keyword.id).toBe(first.keyword.id);
+  expect(second.pair.id).not.toBe(first.pair.id);
+  expect(createRound(pool, config).pair.id).toBe(first.pair.id);
   expect(JSON.stringify(first)).toBe(snapshot);
 });
 
@@ -111,8 +107,16 @@ it("can draw every seat including Player 1 for every group size", () => {
     for (let playerCount = 3; playerCount <= 30; playerCount++) {
       for (draw = 0; draw < playerCount; draw++) {
         const round = createRound(entries, {
-          playerCount, category: "food", difficulty: "easy", hints: false,
+          playerCount, category: "food", difficulty: "easy",
         });
+        expect(round.civilianWord).toBe(draw % 2 ? entries[0].word2 : entries[0].word1);
+        expect(round.imposterWord).not.toBe(round.civilianWord);
+        for (let seat = 0; seat < playerCount; seat++) {
+          const expected = round.imposterIndexes.includes(seat)
+            ? round.imposterWord
+            : round.civilianWord;
+          expect(playerWord(round, seat)).toBe(expected);
+        }
         expect(round.imposterIndexes[0]).toBe(draw);
         expect(new Set(round.imposterIndexes).size).toBe(getImposterCount(playerCount));
       }

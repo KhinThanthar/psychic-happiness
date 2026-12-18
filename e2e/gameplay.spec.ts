@@ -29,29 +29,29 @@ for (const [width, height] of [
     ).toBe(true);
   });
 }
-for (const hints of [true, false])
-  test("private round hints " + hints, async ({ page }) => {
+for (const n of [8, 3])
+  test("private word cards for " + n, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
-    if (hints) await page.emulateMedia({ reducedMotion: "reduce" });
+    if (n === 8) await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    if (!hints) await page.getByText("Skip").click();
-    const n = hints ? 8 : 3;
+    if (n === 3) await page.getByText("Skip").click();
+
     for (let i = 0; i < Math.abs(5 - n); i++)
       await page
-        .getByLabel(hints ? "Increase players" : "Decrease players")
+        .getByLabel(n === 8 ? "Increase players" : "Decrease players")
         .click();
-    if (hints) await page.getByRole("switch").click();
+    await expect(page.getByRole("switch")).toHaveCount(0);
     await page.getByText("Hard", { exact: true }).click();
     await page.getByText("Job", { exact: true }).click();
     await page.getByText("BEGIN GAME").click();
-    const words = [],
-      clues = [];
+    const counts = new Map<string, number>();
     for (let i = 1; i <= n; i++) {
       await expect(page.locator(".card-header")).toContainText("PLAYER 0" + i);
       await expect(page.locator(".card-front")).toHaveCount(0);
+      await expect(page.locator("body")).not.toContainText(/[\u1000-\u109f]/);
       if (i === 1)
         await page.screenshot({
-          path: "screenshots/back-" + hints + ".png",
+          path: "screenshots/back-" + n + ".png",
           animations: "disabled",
         });
       await page.locator(".secret-card").evaluate((b) => {
@@ -59,27 +59,19 @@ for (const hints of [true, false])
         (b as HTMLButtonElement).click();
       });
       await expect(page.locator(".reveal-button")).toContainText("HIDE");
-      if (await page.locator(".civilian").count()) {
-        words.push(await page.locator(".secret-word").innerText());
-        await expect(page.locator(".hint")).toHaveCount(0);
-      } else {
-        await expect(page.locator(".secret-word")).toHaveCount(0);
-        await expect(page.locator(".hint")).toHaveCount(hints ? 1 : 0);
-        clues.push(hints ? await page.locator(".hint strong").innerText() : "");
-      }
-      await page.screenshot({
-        path:
-          "screenshots/" +
-          (await page.locator("h2").innerText()) +
-          "-" +
-          hints +
-          ".png",
-      });
+      const front = page.locator(".card-front");
+      await expect(front).toHaveClass("card-face card-front");
+      await expect(front).toContainText("YOUR SECRET WORD");
+      await expect(page.locator("body")).not.toContainText(/civilian|imposter/i);
+      const word = await front.locator(".secret-word").innerText();
+      expect(word).toMatch(/\p{Script=Myanmar}/u);
+      const content = await page.locator("body").textContent();
+      expect(content?.replaceAll(word, "")).not.toMatch(/\p{Script=Myanmar}/u);
+      counts.set(word, (counts.get(word) ?? 0) + 1);
+      if (i === 1) await page.screenshot({ path: "screenshots/word-" + n + ".png" });
       await page.locator(".reveal-button").click();
     }
-    expect(clues).toHaveLength(hints ? 2 : 1);
-    expect(new Set(words).size).toBe(1);
-    expect(new Set(clues).size).toBe(1);
+    expect([...counts.values()].sort()).toEqual(n === 8 ? [2, 6] : [1, 2]);
     await expect(page.locator(".ready")).toBeVisible();
     expect(await page.locator("body").innerText()).not.toMatch(
       /[\u1000-\u109f]/,

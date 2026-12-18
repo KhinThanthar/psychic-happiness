@@ -27,6 +27,7 @@ import type { ThemeConfig, Texture, Emblem } from "./types/theme";
 import { keywordDatabase } from "./engine/keywordLoader";
 import {
   createRound,
+  playerWord,
   getImposterCount,
   filterKeywords,
 } from "./engine/gameEngine";
@@ -40,14 +41,12 @@ interface Preferences {
   playerCount: number;
   category: CategorySelection;
   difficulty: Difficulty;
-  hints: boolean;
 }
 const saved =
   loadJson<Preferences>(PREF_KEY, {
     playerCount: 5,
     category: "random",
     difficulty: "easy",
-    hints: false,
   }) || ({} as Preferences);
 const categoryIcons = {
   food: Utensils,
@@ -101,7 +100,6 @@ function App() {
       ? saved.difficulty
       : "easy",
   );
-  const [hints, setHints] = useState(saved.hints === true);
   const [theme, setTheme] = useState<ThemeConfig>(() =>
     validTheme(loadJson<ThemeConfig>(THEME_KEY, defaultTheme)),
   );
@@ -136,8 +134,8 @@ function App() {
   const [summary, setSummary] = useState<GameSummary | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    saveJson(PREF_KEY, { playerCount, category, difficulty, hints });
-  }, [playerCount, category, difficulty, hints]);
+    saveJson(PREF_KEY, { playerCount, category, difficulty });
+  }, [playerCount, category, difficulty]);
   useEffect(() => {
     saveJson(THEME_KEY, theme);
     const root = document.documentElement;
@@ -167,15 +165,12 @@ function App() {
         playerCount,
         category,
         difficulty,
-        hints,
       }),
-    [playerCount, category, difficulty, hints],
+    [playerCount, category, difficulty],
   );
   const poolError = eligible.length
     ? ""
-    : hints
-      ? "No words with hints are available for this selection. Choose another category or turn off hints."
-      : "No words are available for this selection. Please choose another category or difficulty.";
+    : "No word pairs are available. Choose another category or difficulty.";
   const begin = () => {
     if (starting.current) return;
     starting.current = true;
@@ -186,7 +181,6 @@ function App() {
         playerCount,
         category,
         difficulty,
-        hints,
       });
       setRound(next);
       setPlayerIndex(0);
@@ -218,7 +212,6 @@ function App() {
             imposters: getImposterCount(round.config.playerCount),
             category: round.config.category,
             difficulty: round.config.difficulty,
-            hints: round.config.hints,
           });
           setRound(null);
           setPhase("ready");
@@ -382,24 +375,6 @@ function App() {
                       : "One Imposter is assigned for this player count."}
                   </p>
                 </section>
-                <section className="rule-section hint-row">
-                  <div>
-                    <label>Give hint to Imposter</label>
-                    <p>
-                      Allow Imposters to receive a clue related to the secret
-                      word.
-                    </p>
-                  </div>
-                  <button
-                    role="switch"
-                    aria-label="Give hint to Imposter"
-                    aria-checked={hints}
-                    className={`switch ${hints ? "on" : ""}`}
-                    onClick={() => setHints((v) => !v)}
-                  >
-                    <span />
-                  </button>
-                </section>
                 <section className="rule-section">
                   <label>CATEGORY</label>
                   <div className="categories">
@@ -462,7 +437,7 @@ function App() {
                   BEGIN GAME
                 </button>
                 <small className="count">
-                  {eligible.length} available words
+                  {eligible.length} available word pairs
                 </small>
               </div>
             </motion.section>
@@ -522,51 +497,17 @@ function App() {
                       {phase !== "handover" && (
                         <article
                           aria-hidden={!revealed}
-                          className={`card-face card-front ${round.imposterIndexes.includes(playerIndex) ? "imposter" : "civilian"}`}
+                          className="card-face card-front"
                         >
                           <div className="card-border">
                             <div className="role-emblem">
-                              <Seal
-                                kind={
-                                  round.imposterIndexes.includes(playerIndex)
-                                    ? "mask"
-                                    : "shield"
-                                }
-                              />
+                              <Seal kind="shield" />
                             </div>
-                            {round.imposterIndexes.includes(playerIndex) ? (
-                              <>
-                                <h2>IMPOSTER</h2>
-                                <p className="role-line">
-                                  You don't know the secret.
-                                </p>
-                                {round.config.hints && round.keyword.hint ? (
-                                  <div className="hint">
-                                    <span>YOUR HINT</span>
-                                    <strong lang="my">
-                                      {round.keyword.hint}
-                                    </strong>
-                                  </div>
-                                ) : (
-                                  <p className="blend">
-                                    Blend in. Don't get caught.
-                                  </p>
-                                )}
-                              </>
-                            ) : (
-                              <>
-                                <h2>CIVILIAN</h2>
-                                <span className="secret-label">
-                                  YOUR SECRET WORD
-                                </span>
-                                <strong lang="my" className="secret-word">
-                                  {round.keyword.word}
-                                </strong>
-                                <p className="remember">
-                                  Remember your word. Tell no one.
-                                </p>
-                              </>
-                            )}
+                            <span className="secret-label">YOUR SECRET WORD</span>
+                            <strong lang="my" className="secret-word">
+                              {playerWord(round, playerIndex)}
+                            </strong>
+                            <p className="remember">Remember your word. Tell no one.</p>
                           </div>
                         </article>
                       )}
@@ -575,10 +516,7 @@ function App() {
                 </div>
                 {revealed && (
                   <span className="sr" role="status">
-                    {round.imposterIndexes.includes(playerIndex)
-                      ? "Imposter. " +
-                        (hints ? round.keyword.hint : "Blend in.")
-                      : "Civilian. " + round.keyword.word}
+                    Your secret word is <span lang="my">{playerWord(round, playerIndex)}</span>
                   </span>
                 )}
                 {!revealed ? (
@@ -587,7 +525,7 @@ function App() {
                     onClick={reveal}
                     disabled={locked}
                   >
-                    REVEAL IDENTITY
+                    REVEAL WORD
                   </button>
                 ) : (
                   <button
@@ -623,11 +561,11 @@ function App() {
                 THE SECRETS ARE SET
               </motion.h1>
               <p className="ready-sub">
-                Everyone knows their role. Now find out who doesn't belong.
+                Everyone has their word. Now find out who doesn't belong.
               </p>
               <p className="instruction">
                 Put the device aside. Take turns giving clues, discuss your
-                suspicions and identify the Imposter.
+                suspicions and find who has the other word.
               </p>
               <div className="summary">
                 <span>
@@ -653,10 +591,6 @@ function App() {
                     {summary.difficulty[0].toUpperCase() +
                       summary.difficulty.slice(1)}
                   </strong>
-                </span>
-                <span>
-                  <small>Hints</small>
-                  <strong>{summary.hints ? "Enabled" : "Disabled"}</strong>
                 </span>
               </div>
               <button className="primary" onClick={newGame}>

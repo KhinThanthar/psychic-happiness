@@ -3,7 +3,7 @@ import { keywordDatabase } from "../engine/keywordLoader";
 
 describe("keyword dataset", () => {
   it("contains 360 initial entries across 18 category/difficulty pools", () => {
-    expect(new Set(keywordDatabase.map((e) => e.word)).size).toBe(
+    expect(new Set(keywordDatabase.map((e) => [e.word1, e.word2].sort().join("|"))).size).toBe(
       keywordDatabase.length,
     );
     expect(keywordDatabase.length).toBeGreaterThanOrEqual(360);
@@ -27,12 +27,11 @@ describe("keyword dataset", () => {
       }
     }
   });
-  it("uses valid hints without exposing the full secret word", () => {
-    for (const entry of keywordDatabase) {
-      if (entry.hint) {
-        expect(entry.hint.length).toBeGreaterThan(0);
-        expect(entry.hint.includes(entry.word)).toBe(false);
-      }
+  it("contains distinct Burmese words in each pair", () => {
+    for (const { word1, word2 } of keywordDatabase) {
+      expect(word1).not.toBe(word2);
+      expect(word1).toMatch(/\p{Script=Myanmar}/u);
+      expect(word2).toMatch(/\p{Script=Myanmar}/u);
     }
   });
 });

@@ -29,21 +29,16 @@ export function parseKeywordFile(path: string, raw: string): KeywordEntry[] {
     };
     const clean = normalize(line);
     if (!clean || clean.startsWith("#")) continue;
-    const parts = clean.split("|");
-    if (parts.length > 2) {
-      issue("Too many separators");
+    const parts = clean.split("|").map(normalize);
+    const [word1, word2] = parts;
+    if (parts.length !== 2 || word1 === word2 ||
+        !parts.every(word => /^[\p{Script=Myanmar}\s]+$/u.test(word) && /[က-အ]/u.test(word))) {
+      issue("Expected two distinct Burmese words separated by one pipe");
       continue;
     }
-    const word = normalize(parts[0]);
-    if (!word) {
-      issue("Missing word");
-      continue;
-    }
-    const hint = parts[1]?.trim();
-    const entryHint = hint ? normalize(hint) : undefined;
-    const key = word.normalize("NFC");
+    const key = [word1, word2].sort().join("|");
     if (seen.has(key)) {
-      issue("Duplicate word");
+      issue("Duplicate pair");
       continue;
     }
     seen.add(key);
@@ -57,8 +52,8 @@ export function parseKeywordFile(path: string, raw: string): KeywordEntry[] {
       .toString(36);
     entries.push({
       id,
-      word,
-      ...(entryHint ? { hint: entryHint } : {}),
+      word1,
+      word2,
       ...inferred,
     });
   }

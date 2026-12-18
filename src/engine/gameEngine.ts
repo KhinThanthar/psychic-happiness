@@ -17,13 +17,7 @@ export function filterKeywords(entries: KeywordEntry[], config: GameConfig) {
         config.category === "random" ||
         entry.category === config.category) &&
       entry.difficulty === config.difficulty &&
-      (config.hints
-        ? Boolean(
-            entry.hint?.trim() &&
-            !entry.hint.includes(entry.word) &&
-            entry.hint !== entry.word,
-          )
-        : true),
+      entry.word1 !== entry.word2,
   );
 }
 export function createRound(
@@ -35,9 +29,7 @@ export function createRound(
   const pool = filterKeywords(entries, config);
   if (!pool.length)
     throw new Error(
-      config.hints
-        ? "No words with hints are available for this selection. Choose another category or turn off hints."
-        : "No words are available for this selection. Please choose another category or difficulty.",
+      "No word pairs are available. Choose another category or difficulty.",
     );
   const history = loadRecentWords();
   const eligible = new Set(pool.map((entry) => entry.id));
@@ -46,14 +38,23 @@ export function createRound(
   const recent = new Set(recycled && pool.length > 1 ? used.slice(0, 1) : used);
   const fresh = pool.filter((entry) => !recent.has(entry.id));
   const candidates = fresh.length ? fresh : pool;
-  const keyword = candidates[randomInt(candidates.length)];
-  rememberWord(keyword.id, recycled ? eligible : undefined);
+  const pair = candidates[randomInt(candidates.length)];
+  const swap = randomInt(2) === 1;
+  rememberWord(pair.id, recycled ? eligible : undefined);
   const indexes = fisherYates(
     Array.from({ length: config.playerCount }, (_, i) => i),
   ).slice(0, getImposterCount(config.playerCount));
   return {
     config: { ...config },
-    keyword: { ...keyword },
+    pair: { ...pair },
+    civilianWord: swap ? pair.word2 : pair.word1,
+    imposterWord: swap ? pair.word1 : pair.word2,
     imposterIndexes: indexes,
   };
+}
+
+export function playerWord(round: Round, playerIndex: number): string {
+  return round.imposterIndexes.includes(playerIndex)
+    ? round.imposterWord
+    : round.civilianWord;
 }

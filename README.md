@@ -31,24 +31,23 @@ bun run test:e2e
 ## Play
 
 1. Set the group size. Groups of 3–7 have one Imposter and groups of 8–30 have two.
-2. Choose a category and difficulty. Random combines all categories at the selected difficulty. Turn hints on to give both Imposters the same clue.
-3. Begin and pass the device to the numbered player. Tap the card privately. Civilians memorize a shared word. Imposters see their role and, when enabled, a hint.
+2. Choose a category and difficulty. Random combines all categories at the selected difficulty. Each round draws a related pair and randomly chooses which word goes to the majority.
+3. Begin and pass the device to the numbered player. Tap the card privately. Each player sees only their own word. All Civilians share one word and all Imposters share the other. Players must deduce which group they belong to.
 4. Hide the card before passing the device. After the last player, put it away. Give verbal clues, discuss and vote in person. New Game returns to setup.
 
 The gear opens five presets and controls for colors, border, corners, texture, emblem, animation, sound and vibration. Apply Theme saves changes. Reset to Default restores the draft, then Apply Theme commits it. Device-level reduced motion takes priority.
 
 ## Maintain the deck
 
-The generated starting deck has 18 UTF-8 files and 360 unique words. Each category has 20 Easy, 20 Medium and 20 Hard entries. Food covers dishes, snacks and drinks. City contains actual cities and towns. Place covers buildings and natural locations. Job covers occupations, Thing covers physical objects and Animal includes birds, insects and aquatic life.
+The generated starting deck has 18 UTF-8 files and 360 unique word pairs. Each category has 20 Easy, 20 Medium and 20 Hard entries. Food covers dishes, snacks and drinks. City contains actual cities and towns. Place covers buildings and natural locations. Job covers occupations, Thing covers physical objects and Animal includes birds, insects and aquatic life.
 
-Edit src/data/keywords/<category>/<difficulty>.txt directly. Folder names and filenames are lowercase. For example, append one of these alternatives to src/data/keywords/food/easy.txt.
+Edit src/data/keywords/<category>/<difficulty>.txt directly. Folder names and filenames are lowercase. For example, append a new pair to src/data/keywords/food/easy.txt.
 
 ```text
-မုန့်လင်မယား|ဒယ်အိုး
-မုန့်လင်မယား
+မုန့်လင်မယား|မုန့်ပျားသလက်
 ```
 
-Use one entry per line. Add a pipe and a short indirect hint, or remove the pipe and hint for a keyword-only entry. Hint-enabled rounds skip missing or revealing hints. Move the entire line to medium.txt or hard.txt to change difficulty. Blank lines and comments starting with # are ignored. Avoid duplicate words, extra pipes and empty words. The parser normalizes Unicode and skips malformed entries. Counts update automatically. The dataset tests enforce the starting minimum of 20 per file. Gameplay supports smaller pools.
+Use one pair per line in the format `word1|word2`. Choose two distinct, related Burmese words. Reversing a pair counts as a duplicate. Move the entire line to medium.txt or hard.txt to change difficulty. Blank lines and comments starting with # are ignored. Avoid duplicate words, extra pipes and empty words. The parser normalizes Unicode and skips malformed entries. Counts update automatically. The dataset tests enforce the starting minimum of 20 per file. Gameplay supports smaller pools.
 
 The app and screen transitions live in src/App.tsx, artwork in src/Seal.tsx, styling in src/index.css, and presets in src/themes. See src/engine for parsing, history and random assignment, src/tests for Vitest, and e2e for browser tests.
 
@@ -78,4 +77,4 @@ The production service worker caches app files, fonts, artwork and bundled keywo
 
 ## Privacy and limitations
 
-Preferences and recent word IDs stay on the device. Refresh abandons the round. Switching tabs conceals the current card. Local storage restrictions can prevent persistence. A shared device relies on players respecting privacy. Developer tools can inspect client memory and the deck. There is no anti-cheat or cross-device synchronization. Audio and vibration depend on browser support. The generated Burmese deck should be reviewed by fluent players for local usage and difficulty.
+Preferences and recent pair IDs stay on the device. Refresh abandons the round. Switching tabs conceals the current card. Local storage restrictions can prevent persistence. A shared device relies on players respecting privacy. Developer tools can inspect client memory and the deck. There is no anti-cheat or cross-device synchronization. Audio and vibration depend on browser support. The generated Burmese deck should be reviewed by fluent players for local usage and difficulty.
