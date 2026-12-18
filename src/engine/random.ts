@@ -15,8 +15,9 @@ export function randomInt(max: number): number {
 }
 export function fisherYates<T>(items: T[]): T[] {
   const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
+  // Draw from every remaining seat, including the current one.
+  for (let i = 0; i < copy.length - 1; i++) {
+    const j = i + randomInt(copy.length - i);
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;

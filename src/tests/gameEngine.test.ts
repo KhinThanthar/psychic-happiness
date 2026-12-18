@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   createRound,
   getImposterCount,
@@ -97,4 +97,27 @@ it("cycles eligible words and keeps a previous round unchanged", () => {
   expect(second.keyword.id).not.toBe(first.keyword.id);
   expect(createRound(pool, config).keyword.id).toBe(first.keyword.id);
   expect(JSON.stringify(first)).toBe(snapshot);
+});
+
+it("can draw every seat including Player 1 for every group size", () => {
+  let draw = 0;
+  vi.stubGlobal("crypto", {
+    getRandomValues(buffer: Uint32Array) {
+      buffer[0] = draw;
+      return buffer;
+    },
+  });
+  try {
+    for (let playerCount = 3; playerCount <= 30; playerCount++) {
+      for (draw = 0; draw < playerCount; draw++) {
+        const round = createRound(entries, {
+          playerCount, category: "food", difficulty: "easy", hints: false,
+        });
+        expect(round.imposterIndexes[0]).toBe(draw);
+        expect(new Set(round.imposterIndexes).size).toBe(getImposterCount(playerCount));
+      }
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
