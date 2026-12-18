@@ -28,7 +28,6 @@ import { keywordDatabase } from "./engine/keywordLoader";
 import {
   createRound,
   playerWord,
-  getImposterCount,
   filterKeywords,
 } from "./engine/gameEngine";
 import { loadJson, saveJson } from "./utils/storage";
@@ -158,7 +157,6 @@ function App() {
     document.addEventListener("visibilitychange", hide);
     return () => document.removeEventListener("visibilitychange", hide);
   }, [phase]);
-  const imposterCount = getImposterCount(playerCount);
   const eligible = useMemo(
     () =>
       filterKeywords(keywordDatabase, {
@@ -209,7 +207,6 @@ function App() {
         if (playerIndex + 1 >= round.config.playerCount) {
           setSummary({
             players: round.config.playerCount,
-            imposters: getImposterCount(round.config.playerCount),
             category: round.config.category,
             difficulty: round.config.difficulty,
           });
@@ -337,7 +334,7 @@ function App() {
                   <div className="ornament">◆</div>
                   <h1>SET THE RULES</h1>
                   <p>
-                    Every player has a secret. Not everyone knows the truth.
+                    Every player receives one secret word.
                   </p>
                 </div>
                 <section className="rule-section">
@@ -365,15 +362,6 @@ function App() {
                       <Plus />
                     </button>
                   </div>
-                </section>
-                <section className="rule-section imposters">
-                  <label>IMPOSTERS</label>
-                  <strong>{imposterCount}</strong>
-                  <p>
-                    {playerCount >= 8
-                      ? "Two Imposters are assigned when there are eight or more players."
-                      : "One Imposter is assigned for this player count."}
-                  </p>
                 </section>
                 <section className="rule-section">
                   <label>CATEGORY</label>
@@ -500,14 +488,10 @@ function App() {
                           className="card-face card-front"
                         >
                           <div className="card-border">
-                            <div className="role-emblem">
-                              <Seal kind="shield" />
-                            </div>
                             <span className="secret-label">YOUR SECRET WORD</span>
                             <strong lang="my" className="secret-word">
                               {playerWord(round, playerIndex)}
                             </strong>
-                            <p className="remember">Remember your word. Tell no one.</p>
                           </div>
                         </article>
                       )}
@@ -561,20 +545,15 @@ function App() {
                 THE SECRETS ARE SET
               </motion.h1>
               <p className="ready-sub">
-                Everyone has their word. Now find out who doesn't belong.
+                Everyone has their word. Put the device aside and begin.
               </p>
               <p className="instruction">
-                Put the device aside. Take turns giving clues, discuss your
-                suspicions and find who has the other word.
+                Take turns speaking and discuss your suspicions naturally.
               </p>
               <div className="summary">
                 <span>
                   <small>Players</small>
                   <strong>{summary.players}</strong>
-                </span>
-                <span>
-                  <small>Imposters</small>
-                  <strong>{summary.imposters}</strong>
                 </span>
                 <span>
                   <small>Category</small>

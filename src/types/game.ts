@@ -21,7 +21,6 @@ export interface Round {
 }
 export interface GameSummary {
   players: number;
-  imposters: number;
   category: CategorySelection;
   difficulty: Difficulty;
 }

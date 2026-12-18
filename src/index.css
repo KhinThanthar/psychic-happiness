@@ -202,21 +202,6 @@ button:disabled {
   font-size: 34px;
   text-align: center;
 }
-.imposters {
-  display: grid;
-  grid-template-columns: 1fr auto;
-}
-.imposters strong {
-  font-family: Cinzel, serif;
-  font-size: 25px;
-  color: var(--accent);
-}
-.imposters p {
-  grid-column: 1/-1;
-  color: color-mix(in srgb, var(--text) 55%, transparent);
-  font-size: 11px;
-  margin: 6px 0 0;
-}
 .switch {
   width: 46px;
   height: 26px;
@@ -486,20 +471,6 @@ button:disabled {
   background: #173127;
   border: 1px solid var(--card-border);
 }
-.role-emblem {
-  width: 82px;
-  height: 82px;
-  color: var(--accent);
-  margin-top: 45px;
-}
-.role-emblem svg {
-  width: 82px;
-}
-.remember {
-  font-size: 10px;
-  text-align: center;
-  margin: 5px 15px;
-}
 .secret-label {
   font-size: 8px;
   letter-spacing: 2px;
@@ -564,7 +535,7 @@ button:disabled {
 .summary {
   width: min(100%, 420px);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   margin: 20px 0;
@@ -898,7 +869,6 @@ button:disabled {
 .rule-section {
   padding: 13px 0;
 }
-.imposters p,
 .handover span,
 .summary small {
   color: color-mix(in srgb, var(--text) 78%, transparent);
@@ -1014,11 +984,6 @@ input:focus-visible {
 .card-front .card-border > * {
   margin: 0;
   max-width: 100%;
-}
-.role-emblem,
-.role-emblem svg {
-  width: clamp(48px, 17vw, 76px);
-  height: auto;
 }
 .secret-word {
   font-size: clamp(17px, 5.6vw, 24px);

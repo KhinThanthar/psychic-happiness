@@ -34,7 +34,7 @@ describe("game engine", () => {
     expect(isValidPlayerCount(2)).toBe(false);
     expect(() => getImposterCount(31)).toThrow();
   });
-  it("creates unique valid roles", () => {
+  it("creates unique valid roles with matching civilian and imposter words", () => {
     const round = createRound(entries, {
       playerCount: 8,
       category: "random",
@@ -43,6 +43,15 @@ describe("game engine", () => {
     expect(round.imposterIndexes).toHaveLength(2);
     expect(new Set(round.imposterIndexes).size).toBe(2);
     expect(round.imposterIndexes.every((i) => i >= 0 && i < 8)).toBe(true);
+
+    const civilianWords = Array.from({ length: 8 }, (_, i) => i)
+      .filter((i) => !round.imposterIndexes.includes(i))
+      .map((i) => playerWord(round, i));
+    const imposterWords = round.imposterIndexes.map((i) => playerWord(round, i));
+
+    expect(new Set(civilianWords)).toEqual(new Set([round.civilianWord]));
+    expect(new Set(imposterWords)).toEqual(new Set([round.imposterWord]));
+    expect(round.civilianWord).not.toBe(round.imposterWord);
   });
   it("filters difficulty and categories", () => {
     expect(
